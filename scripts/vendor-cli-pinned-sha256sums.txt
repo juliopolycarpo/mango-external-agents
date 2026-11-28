@@ -22,14 +22,14 @@ opencode 1.18.30 opencode-windows-arm64.zip 35d6ff7d80aff5ade71ac06fc32dd89357b5
 opencode 1.18.30 opencode-windows-x64.zip c8c0e0d05ac3dac544a0edfad8de9eb244bf46c6c7a131c38619d40fcf31bd1f
 
 
-# Official GitHub Releases API asset digests retrieved 2026-11-07 (Claude: 2026-11-17).
-# anthropics/claude-code v2.1.325; openai/codex rust-v0.166.0; anomalyco/opencode v1.19.5.
-claude 2.1.325 claude-darwin-arm64.tar.gz b0dc23f2d8c3ef55b2b22f03ef204e98b06b22b6c51a15b66d263b13442c4e03
-claude 2.1.325 claude-darwin-x64.tar.gz ea9d1cf6cc3284450208f0e7045849022b6da558000d6f0699d96515f0fd2a0d
-claude 2.1.325 claude-linux-arm64.tar.gz 2abe2bea8b802190a303f335b0fd09f95eb775457e99df5a4778b09dfab6bbd6
-claude 2.1.325 claude-linux-x64.tar.gz 9686b0fb1eefbd7f2cc1f53f932516c29cd605e9d976223323a6c6e9a4c9c7fe
-claude 2.1.325 claude-win32-arm64.zip 28d174b68178563e7e21698a594c975ee8a4322ca245247001414ac3be0e0f76
-claude 2.1.325 claude-win32-x64.zip 682cfcfe2f5ea528b53aa1e85e797061cce72b0c6b42b023f0ef64963d10304a
+# Official GitHub Releases API asset digests retrieved 2026-11-07 (Claude: 2026-11-28).
+# anthropics/claude-code v2.1.332; openai/codex rust-v0.166.0; anomalyco/opencode v1.19.5.
+claude 2.1.332 claude-darwin-arm64.tar.gz 96d9c674ec1da19b96d1f143129f1a032f65b5991421aeac8d2f1bd4c3881c69
+claude 2.1.332 claude-darwin-x64.tar.gz be892b18103dbfb5bac905fdfa910d19dde90696b4b5ac7854f343b5bce5a2de
+claude 2.1.332 claude-linux-arm64.tar.gz e9378099be748c8dd473884ec47cf8eea5dfcc3ae70cfaeba2695d06846d28f2
+claude 2.1.332 claude-linux-x64.tar.gz cab5bc60de00f7238b7974d281db4c177385490744ee44b329f6509e1606ca3c
+claude 2.1.332 claude-win32-arm64.zip 43919c74a670568f3c1c93ae513e4883193f3725e01b6fa4d9bd7df03ed85bfc
+claude 2.1.332 claude-win32-x64.zip eafee4d453b21d5b4bd15fd185bf02a47e0144df9b58dabb8f21b56a86a7bee1
 codex 0.166.0 codex-aarch64-apple-darwin.tar.gz c48824462fc57681eafb0925d97b11b589010475613904f570b42fea53e240d5
 codex 0.166.0 codex-aarch64-pc-windows-msvc.exe.zip 2025588829bb65deb4c92e27025a56091fa17bcf2f651262b7331fbffb078117
 codex 0.166.0 codex-aarch64-unknown-linux-musl.tar.gz 94eb707605ec2646b2e05b7edf7c4e7b3ccf02b16237c34ae9beb8cfb7f810a9
