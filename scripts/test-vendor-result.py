@@ -14,6 +14,13 @@ assert "issues: write" not in capture, "expected no issue-write permission in th
 assert "scripts/upsert-vendor-drift-issue.sh" not in capture, "expected issue updates on a clean runner"
 assert "needs: latest-capture" in reporter, "expected capture results before publication"
 assert "ref: ${{ github.sha }}" in reporter, "expected a checkout of the trusted scheduled commit"
+latest_lane = "github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')"
+assert f"    if: {latest_lane}\n" in capture, (
+    f"expected the capture on the schedule or a dispatch from main | received: {capture[:200]!r}"
+)
+assert f"    if: always() && ({latest_lane})\n" in reporter, (
+    f"expected the issue publisher on the schedule or a dispatch from main | received: {reporter[:200]!r}"
+)
 assert "$GITHUB_PATH" not in reporter, "expected no artifact directory on the publisher PATH"
 assert "scripts/install-vendor-cli.sh" not in reporter, "expected no vendor execution in the publisher"
 
