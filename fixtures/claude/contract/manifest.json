@@ -7,7 +7,7 @@
   "reproducible": true,
   "files": {
     "cli-surface.json": "sha256:2e23ed29b3161a711d7229c826f19505c6a58d720048df67436f59a0febc5585",
-    "help.txt": "sha256:1e734dc647e2d7c775d2e581b3aa68a8741ff4fdde7e864c4e5799d70777558c",
-    "version.json": "sha256:05564a2b17ee0d278c73aff5c17867e10e63225b3a76d401b0d7d1f67f6127aa"
+    "help.txt": "sha256:b296ad20ed563e8c57033bd8570724d63a508dd5a7c1de126e95edcbc73461f3",
+    "version.json": "sha256:be2bb078862957e4c601cc813876ec8ab8363fc92e51eda73cdd62ade11944c8"
   }
 }

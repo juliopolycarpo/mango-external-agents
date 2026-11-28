@@ -10,10 +10,34 @@ under `fixtures/claude/contract/`.
 
 Compliance posture: see [compliance.md](compliance.md).
 
-## Public-contract refresh — 2026-11-17
+## Public-contract refresh — 2026-11-28
 
-The current public-contract pin is **2.1.325**, published 2026-11-13 and the newest release past
-the three-day release-age policy on this date (2.1.326 was younger). `scripts/install-vendor-cli.sh`
+The current public-contract pin is **2.1.332**, published 2026-11-25 and the newest release; it is
+past the three-day release-age policy. The weekly drift lane (#564) compared 2.1.330; the pin skips
+ahead to 2.1.332 and its help text is byte-identical to the 2.1.330 one. `scripts/install-vendor-cli.sh`
+verified the official Linux x64 archive against the recorded checksum before `mea capture`
+regenerated the contract, and `scripts/package-fixtures.py` synchronized the crate-local copies.
+
+Only `version.json` and `help.txt` change. The flag inventory in `cli-surface.json` is
+byte-identical to 2.1.325, so no option was added, removed or renamed. Every description that moved
+is wording, apart from five that add a fact: `--bare` and `--safe-mode` now say the hooks of an
+organization's managed plugins stay on, `--restricted` says it starts no plugin language servers,
+`--name` says it also names a new cloud session, and `--autocompact` now reads "at least 100k
+tokens" where it read "100k–1M tokens". The other help hunks reword descriptions
+(`--add-dir`, `--fallback-model`, `--tools` and similar). The harness passes `--print`, `--output-format`, `--input-format`, `--verbose`,
+`--include-partial-messages`, `--model`, `--effort`, `--resume`, `--session-id`,
+`--permission-mode`, `--mcp-config`, `--json-schema` and `--allowed-tools`, plus `--bare` when the
+host asks for it; all are still declared and the harness reads only the option declarations under
+`Options:` (`help::declared_options`), never the descriptions. The `--bare` note concerns
+plugin hooks that the host's own configuration already governs, and the library neither
+installs plugins nor reads their hooks, so no argument, error mapping, cancellation or permission
+handling changes. This capture is not an authenticated turn. Source:
+https://code.claude.com/docs/en/cli-reference.md.
+
+## Previous refresh — 2026-11-17
+
+The 2.1.325 pin was the newest release past
+the three-day release-age policy on that date (2.1.326 was younger). `scripts/install-vendor-cli.sh`
 verified its official release archive against the recorded checksum before `mea capture`
 regenerated the contract. The version moves and one help row changes: the `rm` subcommand's
 description now reads "If it's safe, remove a background session from the list and delete its
