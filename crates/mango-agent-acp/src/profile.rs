@@ -613,8 +613,8 @@ fn opencode() -> AcpProfile {
     // proved to reach an ACP handshake and nothing is claimed about a turn.
     // Refreshed through mea capture on this date; this remains handshake-only evidence.
     .with_verification(VerificationEvidence {
-        agent_version: "1.19.5",
-        checked_on: "2026-11-07",
+        agent_version: "1.19.6",
+        checked_on: "2026-11-28",
         method: VerificationMethod::CommittedCapture,
         source: "fixtures/acp/opencode/contract",
     })
