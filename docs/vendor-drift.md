@@ -12,7 +12,7 @@ them with the committed files:
 | ------------ | --------- | ------------------------------------------------------------ |
 | Claude Code  | `2.1.332` | `fixtures/claude/contract/`                                  |
 | OpenAI Codex | `0.172.0` | `fixtures/codex/contract/` and the vendored schema inventory |
-| OpenCode ACP | `1.19.5`  | `fixtures/acp/opencode/contract/`                            |
+| OpenCode ACP | `1.19.6`  | `fixtures/acp/opencode/contract/`                            |
 
 The reproduction pins select the builds whose public artifacts CI regenerates. Codex's supported
 minimum is now 0.166.0 because its documented explicit gateway readiness handshake prevents
