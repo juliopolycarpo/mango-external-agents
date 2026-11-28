@@ -1,5 +1,5 @@
 {
-  "codexVersion": "0.169.0",
+  "codexVersion": "0.172.0",
   "consumed": {
     "$referenced": {
       "v2#/definitions/TextElement": {
@@ -3789,7 +3789,9 @@
         "responseTooManyFailedAttempts"
       ],
       "values": [
+        "apiKeySpendLimitExceeded",
         "badRequest",
+        "bioPolicy",
         "contextWindowExceeded",
         "cyberPolicy",
         "flexUnavailable",
@@ -3797,8 +3799,10 @@
         "internalServerError",
         "misalignmentPolicyViolation",
         "modelNotFound",
+        "organizationSpendLimitExceeded",
         "other",
         "policyCapacityUnavailable",
+        "projectSpendLimitExceeded",
         "rateLimitExceeded",
         "sandboxError",
         "serverOverloaded",
@@ -4012,6 +4016,7 @@
       "properties": [
         "_meta",
         "elicitationId",
+        "environmentId",
         "message",
         "mode",
         "requestedSchema",
@@ -4316,6 +4321,7 @@
         "cwd",
         "delivery",
         "durationMs",
+        "environmentId",
         "error",
         "exitCode",
         "failure",
@@ -4578,6 +4584,7 @@
             "appContext",
             "arguments",
             "durationMs",
+            "environmentId",
             "error",
             "id",
             "mcpAppResourceUri",
@@ -4689,6 +4696,7 @@
         "cursor",
         "cwd",
         "excludedThreadIds",
+        "includedThreadIds",
         "limit",
         "modelProviders",
         "originators",

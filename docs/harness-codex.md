@@ -3,11 +3,47 @@
 Drives the `codex` CLI a user already installed, through `codex app-server` — the interface OpenAI
 documents for rich clients and uses for its own VS Code extension.
 
-The current public-contract pin is `codex-cli 0.169.0` (`vendor/PIN` records `rust-v0.169.0`);
+The current public-contract pin is `codex-cli 0.172.0` (`vendor/PIN` records `rust-v0.172.0`);
 the supported minimum stays `0.166.0`. Older behavioral observations below retain their
 dated source versions and do not qualify current startup behavior.
 
-## Pin refresh — 2026-11-17
+## Pin refresh — 2026-11-28
+
+The reproduction pin moves from 0.169.0 to 0.172.0, published 2026-11-24 and the newest stable
+release, past the three-day release-age window. The weekly drift lane (#562) compared 0.171.0;
+the pin skips ahead to the newest stable release. The Linux x64 archive passed the installer's
+SHA-256 check before it ran, and the checksum registry now lists all six 0.172.0 assets.
+`mea capture --harness codex` regenerated `fixtures/codex/contract/` and
+`scripts/vendor-codex.sh 0.172.0` regenerated `vendor/schema.json`, with an empty `CODEX_HOME`. The
+followed document is the
+[0.172.0 app-server guide](https://github.com/openai/codex/blob/rust-v0.172.0/codex-rs/app-server/README.md).
+
+The public contract changes only in `version.json`: `codex --help`, `codex app-server --help` and
+the initialize schemas are byte-identical to 0.169.0, and neither help lists an ACP mode. The
+vendored inventory gains eight entries, all additive:
+
+| Inventory member                                                                                                               | What it is                                          | Harness impact                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `CodexErrorInfo` values `apiKeySpendLimitExceeded`, `bioPolicy`, `organizationSpendLimitExceeded`, `projectSpendLimitExceeded` | New failure classes on an `error` or a failed turn  | `codexErrorInfo` is kept as raw JSON and surfaces as the vendor code string; no enum to extend, and no mapping by value |
+| `McpServerElicitationRequestParams.environmentId`                                                                              | Which environment the asking MCP server runs in     | Not declared; the params type reads `threadId`, `turnId` and `elicitationId`, so the decline path ignores it            |
+| `ThreadItem.environmentId`, `mcpToolCall.environmentId`                                                                        | The environment an item ran in                      | Not read; `ThreadItem` decoding ignores unknown members                                                                 |
+| `ThreadListParams.includedThreadIds`                                                                                           | Optional allow-list of thread ids for `thread/list` | Not sent; the picker's `ThreadListParams::picker` omits it, which keeps the old behaviour                               |
+
+A full `generate-json-schema` comparison of 0.169.0 against 0.172.0 outside the inventory shows the
+same kind of change and no removed method or definition. New: the `modelProvider/default/set`
+client request, a `thread/search/partial` server notification (the reducer's `Notification::Other`
+arm ignores it), realtime thread items, `environmentId` on several MCP request params, and
+`approvals_reviewer`, `providerId` and `reason` members on config, login and account records.
+`AgentMessageDisplay`, the moderation display hint, was reshaped: `action`, `blockType`,
+`checkTrustedContacts` and `cyberTrustedAccess` are gone in favour of `mode`, `reason`,
+`annotation`, `replacement`, `trustedContacts` and a `version`, and `Project.position` was removed.
+The harness reads none of these (the 2026-11-17 note already records that moderation is not read), so
+no server request, approval or notification method it answers was removed or reshaped. The
+handshake still sends `explicitGatewayOauth` and the readiness read still sends empty params. The
+unauthenticated capture covers no vendor turn, and the readiness read was not run against the real
+binary because it may read local credential state.
+
+## Previous pin refresh — 2026-11-17
 
 The reproduction pin moves from 0.167.1 to 0.169.0, published 2026-11-13 and the newest stable
 release past the three-day release-age window (0.170.0 and 0.171.0 exist only as alphas). The Linux
@@ -39,7 +75,7 @@ and the readiness read still sends empty params, which the guide says select the
 The unauthenticated capture covers no vendor turn, and the readiness read was not run against the
 real binary because it may read local credential state.
 
-## Previous pin refresh — 2026-11-13
+## Earlier pin refresh — 2026-11-13
 
 The reproduction pin moves from 0.166.0 to 0.167.1, published 2026-11-10 and past the three-day
 release-age window. 0.167.2, 0.168.0 and 0.169.0 were still inside it. The Linux x64 archive passed
@@ -104,10 +140,10 @@ adapter explicitly supplies synthetic current-protocol readiness, which is not c
 | Executable        | `codex`, resolved by the host (`OpenSession::with_executable`) or by name                                                            |
 | Arguments         | `app-server`, and nothing else                                                                                                       |
 | Version read from | `codex --version` before any app-server starts (discovery, session open, picker); the handshake's own `userAgent` as the second line |
-| Minimum version   | `0.166.0` (`MINIMUM_CODEX_VERSION`); current schema pin: `rust-v0.169.0`                                                             |
+| Minimum version   | `0.166.0` (`MINIMUM_CODEX_VERSION`); current schema pin: `rust-v0.172.0`                                                             |
 
 The supported floor is 0.166.0 because startup requires explicit gateway readiness; the current
-reproduction pin is 0.169.0. A `codex` below 0.166.0 on `PATH` reports
+reproduction pin is 0.172.0. A `codex` below 0.166.0 on `PATH` reports
 `GateVerdict::VersionTooOld` with both numbers and claims no capabilities; it never crashes, and no
 app-server is spawned for it. That holds for a session open and the short-lived picker connection
 too: they apply the same floor before they spawn `codex app-server`, because an older app-server
@@ -166,7 +202,7 @@ second line, for what `--version` could not say.
 Every method below follows the [official app-server documentation][app-server] and the
 [`codex-rs/app-server/README.md`][readme] at document revision
 `41e22fee981a63b3698df7ed36bad393cda24715` (`rust-v0.153.0`), re-read on 2026-10-22.
-The current public-contract CLI and schema pin are `rust-v0.169.0`. JSON-RPC
+The current public-contract CLI and schema pin are `rust-v0.172.0`. JSON-RPC
 2.0 over newline-delimited JSON, **without** the `"jsonrpc"` member — the README's own words:
 "bidirectional communication using JSON-RPC 2.0 messages (with the `"jsonrpc":"2.0"` header omitted
 on the wire)".
@@ -1369,7 +1405,7 @@ desktop-only `app` subcommand (listed on macOS and Windows, not on Linux) is dro
 command and transport surface part of the drift check. A new subcommand (a native `codex acp`, say),
 a changed `--listen` transport list, or an `app-server` subcommand such as `daemon` or `proxy`
 being added or removed fails the weekly latest-contract job and, on a re-pin, the pinned job.
-At 0.169.0 (and 0.167.1 before it) neither help lists an ACP mode, so the dedicated Codex harness stays. A native mode is
+At 0.172.0 (and 0.169.0 and 0.167.1 before it) neither help lists an ACP mode, so the dedicated Codex harness stays. A native mode is
 the condition the ACP convergence watch in #363 waits for.
 
 `fixtures/codex/` also holds archival conversations recorded by `mea capture codex` against a real
