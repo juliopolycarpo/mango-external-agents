@@ -1637,6 +1637,170 @@ mod tests {
         assert_eq!(failure.message, expected_message);
     }
 
+    /// The smallest value the pinned inventory accepts for one required field. A status field
+    /// takes `status` when the vendor declares it, so a start reads as running and a completion
+    /// as finished.
+    fn smallest_schema_value(
+        schema: &serde_json::Value,
+        inventory: &serde_json::Value,
+        status: &str,
+    ) -> serde_json::Value {
+        let pick = |values: &[serde_json::Value]| {
+            values
+                .iter()
+                .find(|value| value.as_str() == Some(status))
+                .or_else(|| values.first())
+                .cloned()
+                .unwrap_or_else(|| panic!("expected a non-empty enum | received: {schema}"))
+        };
+        if let Some(values) = schema["enum"].as_array() {
+            return pick(values);
+        }
+        let reference = schema["$ref"]
+            .as_str()
+            .or_else(|| schema["allOf"][0]["$ref"].as_str());
+        if let Some(reference) = reference {
+            let name = reference.rsplit('/').next().unwrap_or(reference);
+            if let Some(values) = inventory["definitions"][name]["values"].as_array() {
+                return pick(values);
+            }
+            // A definition the harness names is listed by its values; one it only reaches
+            // through an item is kept whole under `consumed`.
+            let referenced = &inventory["consumed"][name]["schema"];
+            assert!(
+                referenced.is_object(),
+                "expected {name} in the vendored inventory as definitions.{name}.values or \
+                 consumed.{name}.schema | received: neither"
+            );
+            return smallest_schema_value(referenced, inventory, status);
+        }
+        match schema["type"].as_str() {
+            Some("string") => json!("x"),
+            Some("array") => json!([]),
+            Some("object") => json!({}),
+            Some("integer" | "number") => json!(0),
+            Some("boolean") => json!(false),
+            _ => panic!("expected a schema this test can fill | received: {schema}"),
+        }
+    }
+
+    /// One item of `family` carrying exactly the fields the pinned schema requires.
+    fn smallest_item(
+        family: &str,
+        variant: &serde_json::Value,
+        inventory: &serde_json::Value,
+        item_id: &str,
+        status: &str,
+    ) -> serde_json::Value {
+        let mut item = serde_json::Map::new();
+        let properties = variant["properties"].as_object().unwrap_or_else(|| {
+            panic!("expected properties for item family {family} | received: {variant}")
+        });
+        for (name, property) in properties {
+            if property["required"] == json!(true) {
+                item.insert(
+                    name.clone(),
+                    smallest_schema_value(&property["schema"], inventory, status),
+                );
+            }
+        }
+        item.insert("type".to_owned(), json!(family));
+        item.insert("id".to_owned(), json!(item_id));
+        serde_json::Value::Object(item)
+    }
+
+    /// The open-activity bound and the terminal closes both rely on a completion naming the id
+    /// its start used. The captures prove that for commands, subagents and reviews; for every
+    /// other family it rested on reading the code (#534). This walks every item family of the
+    /// pinned vendor schema, so a family added by the next re-vendoring is covered or fails here.
+    #[test]
+    fn every_item_family_of_the_pinned_schema_closes_under_the_id_its_start_used() {
+        let inventory: serde_json::Value = serde_json::from_str(crate::protocol::schema::INVENTORY)
+            .expect("expected the vendored inventory to be JSON");
+        let variants = inventory["consumed"]["ThreadItem"]["schema"]["variants"]
+            .as_object()
+            .expect("expected ThreadItem variants in the vendored inventory | received none");
+        let mut shown = Vec::new();
+        for (family, variant) in variants {
+            let item_id = format!("{family}-1");
+            let mut turn = TurnReducer::new();
+            let at = tokio::time::Instant::now();
+            let mut call_ids = |method: &str, status: &str| -> (Vec<String>, Vec<String>) {
+                let item = smallest_item(family, variant, &inventory, &item_id, status);
+                let outcome = reduce_at(
+                    &mut turn,
+                    &Notification::parse(
+                        method,
+                        json!({"threadId": THREAD, "turnId": TURN, "item": item}),
+                    ),
+                    at,
+                );
+                let events = match outcome {
+                    Outcome::Emit(events) => events,
+                    Outcome::Ignore => Vec::new(),
+                    other => panic!(
+                        "expected {family} {method} to emit or be ignored | received: {other:?}"
+                    ),
+                };
+                let mut opened = Vec::new();
+                let mut closed = Vec::new();
+                for event in events {
+                    match event {
+                        EventKind::ActivityStarted { call_id, .. } => opened.push(call_id),
+                        EventKind::ActivityCompleted { call_id, .. } => closed.push(call_id),
+                        _ => {}
+                    }
+                }
+                (opened, closed)
+            };
+            let (opened, closed_early) = call_ids(method::ITEM_STARTED, "inProgress");
+            let (reopened, closed) = call_ids(method::ITEM_COMPLETED, "completed");
+            assert_eq!(
+                (closed_early, reopened),
+                (Vec::new(), Vec::new()),
+                "({family}): expected the start to close nothing and the completion to open nothing"
+            );
+            assert_eq!(
+                closed, opened,
+                "({family}): expected the completion to close exactly what the start opened"
+            );
+            if !opened.is_empty() {
+                assert_eq!(
+                    opened.as_slice(),
+                    std::slice::from_ref(&item_id),
+                    "({family}): expected one activity under the item's own id"
+                );
+                shown.push(family.as_str());
+            }
+            assert_eq!(
+                turn.activities.len(),
+                0,
+                "({family}): expected no activity left open after its completion"
+            );
+        }
+        // Named, so a family that stops being shown cannot pass by opening nothing.
+        assert_eq!(
+            shown,
+            [
+                "collabAgentToolCall",
+                "commandExecution",
+                "contextCompaction",
+                "dynamicToolCall",
+                "enteredReviewMode",
+                "exitedReviewMode",
+                "fileChange",
+                "imageGeneration",
+                "imageView",
+                "mcpToolCall",
+                "plan",
+                "sleep",
+                "subAgentActivity",
+                "webSearch",
+            ],
+            "expected these item families of the pinned schema to be shown as activities"
+        );
+    }
+
     #[test]
     fn a_repeated_start_or_a_completion_makes_room_under_the_open_activity_bound() {
         let mut turn = TurnReducer::new();
