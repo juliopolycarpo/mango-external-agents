@@ -537,9 +537,9 @@ impl Recorder {
             .unwrap_or_default()
             .to_owned();
 
-        // Long enough that the turn is genuinely running, so the transcript shows an interrupt
-        // rather than a race against a turn that had not started.
-        tokio::time::sleep(Duration::from_secs(4)).await;
+        // The model's first item is what shows the turn is running. A fixed pause raced a slow
+        // start and left the frames it slept through recorded after the interrupt they preceded.
+        self.read_until(is_model_item_started).await?;
         self.send(json!({"id": 11, "method": "turn/interrupt",
                          "params": {"threadId": thread, "turnId": turn}}))
             .await?;
@@ -744,6 +744,15 @@ fn account_name() -> String {
 
 fn is_turn_completed(frame: &Value) -> bool {
     frame.get("method") == Some(&json!("turn/completed"))
+}
+
+/// Whether `frame` announces an item the model produced. A turn opens with the client's own
+/// input echoed back as a `userMessage` item, which says nothing about the model having started.
+fn is_model_item_started(frame: &Value) -> bool {
+    frame.get("method") == Some(&json!("item/started"))
+        && frame["params"]["item"]["type"]
+            .as_str()
+            .is_some_and(|family| family != "userMessage")
 }
 
 /// The comment lines a transcript opens with.
@@ -976,7 +985,12 @@ mod tests {
                 "turn/start" if frame["params"]["input"][0]["text"].as_str().is_some_and(|text| text.contains("mango.txt")) => vec![
                     response.to_string(), json!({"id": 90, "method": "item/commandExecution/requestApproval", "params": {}}).to_string()
                 ],
-                "turn/start" if frame["params"]["input"][0]["text"].as_str().is_some_and(|text| text.contains("Count slowly")) => vec![response.to_string()],
+                // The interrupt scenario waits for the model's first item before it interrupts.
+                "turn/start" if frame["params"]["input"][0]["text"].as_str().is_some_and(|text| text.contains("Count slowly")) => vec![
+                    response.to_string(),
+                    json!({"method": "item/started", "params": {"threadId": "parent-thread", "turnId": "turn",
+                        "item": {"type": "agentMessage", "id": "message", "text": ""}}}).to_string(),
+                ],
                 "turn/start" | "turn/interrupt" | "review/start" => vec![response.to_string(), terminal.to_string()],
                 _ => vec![response.to_string()],
             }
@@ -1387,6 +1401,120 @@ mod tests {
         assert!(retained.starts_with("# UNQUALIFIED\n# incomplete capture\n"));
         assert!(retained.contains(super::SENT) && retained.contains(super::RECEIVED));
         assert!(!workspace.path.join("handshake.jsonl").exists());
+    }
+
+    /// An app-server whose turn opens the way the committed transcripts show: the reply, the
+    /// turn's start, the client's own input echoed as an item, then the model's first item. It
+    /// ends the turn only when asked to interrupt it.
+    fn interruptible_app_server() -> FakeProcess {
+        FakeProcess::responding(|line| {
+            let Ok(frame) = serde_json::from_str::<Value>(line) else {
+                return Vec::new();
+            };
+            let (Some(method), Some(id)) = (frame["method"].as_str(), frame.get("id")) else {
+                return Vec::new();
+            };
+            let user = json!({"type": "userMessage", "id": "user-1", "content": []});
+            let turn = json!({"threadId": "thread-1", "turnId": "turn-1"});
+            let item = |method: &str, item: Value| json!({"method": method, "params": {"threadId": "thread-1", "turnId": "turn-1", "item": item}});
+            let frames = match method {
+                "account/gatewayOAuth/read" => {
+                    vec![json!({"id": id, "result": {"required": false, "status": null}})]
+                }
+                "turn/start" => vec![
+                    json!({"id": id, "result": {"turn": {"id": "turn-1", "status": "inProgress"}}}),
+                    json!({"method": "turn/started", "params": turn}),
+                    item("item/started", user.clone()),
+                    item("item/completed", user),
+                    item(
+                        "item/started",
+                        json!({"type": "agentMessage", "id": "message-1", "text": ""}),
+                    ),
+                ],
+                "turn/interrupt" => vec![
+                    json!({"id": id, "result": {}}),
+                    json!({"method": "turn/completed", "params": {"threadId": "thread-1",
+                        "turn": {"id": "turn-1", "status": "interrupted"}}}),
+                ],
+                _ => vec![json!({"id": id, "result": {"thread": {"id": "thread-1"}}})],
+            };
+            frames.into_iter().map(|frame| frame.to_string()).collect()
+        })
+    }
+
+    /// The interrupt is sent once the model's first item has arrived, and the transcript keeps
+    /// that order. Time is paused, so a capture that still waited on a clock would also pass
+    /// the wait; the order is what fails it: the frames it slept through were recorded after
+    /// the interrupt they preceded.
+    #[tokio::test(start_paused = true)]
+    async fn an_interrupt_capture_stops_the_turn_after_the_models_first_item_arrives() {
+        let launcher = Arc::new(FakeLauncher::new());
+        launcher.push(interruptible_app_server());
+        let interrupt = SCENARIOS
+            .iter()
+            .find(|scenario| scenario.name == "interrupt")
+            .expect("expected an interrupt scenario");
+
+        let recorded = record(
+            &host(launcher.clone()),
+            interrupt,
+            &std::env::temp_dir(),
+            None,
+            None,
+        )
+        .await
+        .expect("expected the interrupt capture to complete");
+
+        let position = |needle: &str| {
+            recorded
+                .lines()
+                .position(|line| line.contains(needle))
+                .unwrap_or_else(|| panic!("expected a line with {needle} | received {recorded}"))
+        };
+        let model_item = position("\"agentMessage\"");
+        let interrupt_sent = position("\"turn/interrupt\"");
+        assert!(
+            model_item < interrupt_sent,
+            "expected the model's first item (line {model_item}) recorded before the interrupt \
+             (line {interrupt_sent}) | received {recorded}"
+        );
+        assert!(
+            position("\"turn/started\"") < interrupt_sent,
+            "expected turn/started recorded before the interrupt | received {recorded}"
+        );
+        assert!(
+            interrupt_sent < position("\"turn/completed\""),
+            "expected the turn to end after the interrupt | received {recorded}"
+        );
+        assert_eq!(launcher.live_children(), 0);
+    }
+
+    #[test]
+    fn only_an_item_the_model_produced_counts_as_the_turn_running() {
+        let started = |item: Value| json!({"method": "item/started", "params": {"item": item}});
+        for (frame, expected) in [
+            (started(json!({"type": "agentMessage", "id": "m"})), true),
+            (started(json!({"type": "reasoning", "id": "r"})), true),
+            (
+                started(json!({"type": "commandExecution", "id": "c"})),
+                true,
+            ),
+            // The client's own input, echoed back.
+            (started(json!({"type": "userMessage", "id": "u"})), false),
+            (started(json!({"id": "untyped"})), false),
+            (
+                json!({"method": "item/completed", "params": {"item": {"type": "agentMessage"}}}),
+                false,
+            ),
+            (json!({"method": "turn/started", "params": {}}), false),
+            (json!({"id": 10, "result": {"turn": {"id": "t"}}}), false),
+        ] {
+            assert_eq!(
+                super::is_model_item_started(&frame),
+                expected,
+                "expected is_model_item_started to be {expected} for {frame}"
+            );
+        }
     }
 
     #[tokio::test]
