@@ -147,6 +147,9 @@ jobs:
       - run: scripts/test-check-deny.sh
       - run: python3 scripts/test-check-tool-pins.py
       - run: scripts/check-tool-pins.py
+      # dprint downloads its plugins on every run: each names the SHA-256 of the file it expects.
+      - run: python3 scripts/test-check-dprint-plugins.py
+      - run: scripts/check-dprint-plugins.py
       - run: scripts/check-versions.sh
       - run: scripts/test-consumer-pin.sh
       - run: scripts/test-fresh-receipt.sh

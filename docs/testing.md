@@ -166,6 +166,12 @@ strings: bump a version by hand in every workflow, in the same pull request that
 `scripts/check-tool-pins.py --list` prints the set, one `name version` per line, to install what CI
 runs: `cargo install --locked cargo-hack@0.6.46`.
 
+`dprint check` downloads its three plugins on a machine that has not cached them, which is every
+CI run. Each entry in `dprint.json` is `url@sha256`, so dprint refuses a file that differs from
+the one reviewed, and `scripts/check-dprint-plugins.py` refuses an entry without the digest. To
+move a plugin, change the version in the URL and replace the digest with
+`curl -fsSL <url> | sha256sum`.
+
 ## Shell lint
 
 `scripts/check-shellcheck.sh` runs shellcheck over every `*.sh` under `scripts/`, the fakes in
