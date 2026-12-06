@@ -842,7 +842,7 @@ held back.
 | [`goose`][p-goose]             | `goose acp --with-builtin developer` | `goose configure`     | none                                |
 | [`codex-acp`][p-codex]         | `codex-acp`                          | `codex login`         | captured handshake, 2026-11-14      |
 | [`claude-agent-acp`][p-claude] | `claude-agent-acp`                   | `claude auth login`   | captured handshake, 2026-11-14      |
-| [`antigravity`][p-antigravity] | `agy acp`                            | `agy acp --login`     | none                                |
+| [`antigravity`][p-antigravity] | `agy acp`                            | `agy acp --login`     | live and capture, 2026-12-06        |
 | `custom`                       | the host's own argv                  | the host's own        | whatever the host records           |
 
 [p-cursor]: https://cursor.com/docs/cli/acp
@@ -866,7 +866,9 @@ applicable terms page was found; it does not describe model-provider terms. See 
 [p-powershell-file]: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_powershell_exe?view=powershell-5.1
 
 `tests/smoke.rs` passed on 2026-09-13 against `cursor-agent` 2026.09.10-fd3934a and Grok 1.0.30.
-Each opened a session, returned `pong` and closed. Neither run sent ACP `authenticate`.
+Each opened a session, returned `pong` and closed. Neither run sent ACP `authenticate`. It passed
+again on 2026-12-06 against Antigravity CLI 1.5.25 on Linux, on the maintainer's own sign-in, with
+the same result and no `authenticate`, and on native Windows the same day.
 
 ### What "verified" is evidence of
 
@@ -887,6 +889,12 @@ Two methods, and they are not degrees of the same thing:
 `cursor` and `grok` carry one of each: the live run that earned verification, and the handshake
 captured on 2026-09-19 under `fixtures/acp/cursor/contract` and
 `fixtures/acp/grok/contract` (see their manifests and `AcpProfile::evidence`), so the capability set they are driven under is a file rather than a memory.
+`antigravity` carries the same pair from 2026-12-06. Its capture is `initialize` only. The
+signed-out path was checked by hand the same day: with `HOME` and the four `XDG_*` homes pointed at
+an empty directory on Linux, `session/new` answered `-32000 Authentication required` and the smoke
+test failed with `AuthRequired`. That holds where the sign-in lives under the home; a macOS
+Keychain or Windows Credential Manager sign-in is not hidden by a scratch home, which is why no
+`session-new.json` is committed for it.
 `opencode` 1.19.6 was recaptured on 2026-11-28 (1.19.5 on 2026-11-07; the `initialize` answer
 differs only in `agentInfo.version`), and `codex-acp` 2.6.0 and `claude-agent-acp` 0.107.0
 were captured on 2026-11-14. Those three carry the second kind alone and are deliberately **not**
@@ -896,7 +904,7 @@ run; a host can say so in its own interface, and nothing here pretends otherwise
 
 A capture is not automatically reproducible. `scripts/install-vendor-cli.sh` pins `claude`, `codex`
 and `opencode` and nothing else, so `fixtures/acp/cursor/`, `fixtures/acp/grok/`,
-`fixtures/acp/codex-acp/` and `fixtures/acp/claude-agent-acp/` declare `reproducible: false` and
+`fixtures/acp/codex-acp/`, `fixtures/acp/claude-agent-acp/` and `fixtures/acp/antigravity/` declare `reproducible: false` and
 record `capturedFrom` and `capturedAt` in place of a promise no lane keeps. Both adapters can be
 recaptured; [the decision not to schedule it](vendor-drift.md#adapter-captures-not-a-scheduled-lane)
 rests on what a recapture would add.
@@ -1028,6 +1036,10 @@ request on the library's behalf. None of them is used.
 - **Keyring reach.** The base allowlist drops `DBUS_SESSION_BUS_ADDRESS` and `XDG_RUNTIME_DIR`. On a
   Linux desktop whose keyring is the Secret Service, the agent may therefore not reach a sign-in
   that works in the user's terminal. That case has not been checked here; it is an open limitation.
+  On native Windows the smoke test passed through the same allowlist on 2026-12-06 (1.5.25,
+  Windows PowerShell 5.1 host), so the stored sign-in is reached there. A WSL run, which also passed,
+  says nothing about either keyring: that machine keeps the sign-in where the allowlist does not
+  hide it.
 - **Handshake.** 1.5.25 answers `initialize` with snake_case copies of `loadSession` and
   `sessionCapabilities` beside the camelCase members. The schema crate ignores the copies; a unit
   test in `harness.rs` holds that.
@@ -1376,7 +1388,7 @@ it does not change the vendor wire, prompt capability checks, or per-attachment 
 
 - **Public ACP contract captures.** `mea capture --harness acp --profile <id>` records the installed
   CLI's version and its v1 `initialize` answer under `fixtures/acp/<id>/contract/` — committed today
-  for `opencode`, `cursor` and `grok`.
+  for `opencode`, `cursor`, `grok`, `codex-acp`, `claude-agent-acp` and `antigravity`.
   It sends no `authenticate` request, and no `session/new` unless the operator passes
   `--open-session` for a maintainer capture (`claude-agent-acp`, `codex-acp`), which records the mode
   ids and `configOptions` or the login refusal in `session-new.json`

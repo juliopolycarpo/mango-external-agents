@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "profile": "antigravity",
+  "probe": "initialize",
+  "reproducible": false,
+  "sessionOpened": false,
+  "capturedFrom": "1.5.25",
+  "capturedAt": "2026-12-06",
+  "files": {
+    "initialize.json": "sha256:5f9a469f11e52076f63821a9ed7c984dbe3043e78a74b5b84afb7f7a016ceaa7",
+    "version.json": "sha256:8d792a5ee44dabcf6b7bcedd0ca542717c20d3ceab28cbdaefec5dc09583908c"
+  }
+}

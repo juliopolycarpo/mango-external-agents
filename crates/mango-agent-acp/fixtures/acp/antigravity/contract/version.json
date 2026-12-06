@@ -1,0 +1,7 @@
+{
+  "command": [
+    "agy",
+    "--version"
+  ],
+  "output": "1.5.25"
+}

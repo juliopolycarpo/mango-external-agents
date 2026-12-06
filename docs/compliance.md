@@ -723,13 +723,13 @@ Some profiles need a note beyond the link:
 `docs/harness-acp.md` lists every install path and who chooses the binary
 ([Which vendor binary an adapter runs](harness-acp.md#which-vendor-binary-an-adapter-runs)).
 
-Only `cursor` and `grok` answer `AcpProfile::is_verified()`, and each carries two records: the live
+Only `cursor`, `grok` and `antigravity` answer `AcpProfile::is_verified()`, and each carries two records: the live
 `tests/smoke.rs` run that earned it, and the `initialize` handshake captured beside it under
 `fixtures/acp/`. `opencode`, `codex-acp` and `claude-agent-acp` carry the committed-capture record
 alone — each handshake was captured, no session was opened, and none is verified. Every other entry is documented and nobody has driven
 the agent.
 
-None of `cursor-agent`, `grok`, `codex-acp` and `claude-agent-acp` has a pinned installer in
+None of `cursor-agent`, `grok`, `codex-acp`, `claude-agent-acp` and `agy` has a pinned installer in
 `scripts/install-vendor-cli.sh`, so their captures declare `reproducible: false` and name the build and the day instead. No CI lane reproduces
 them; they are a maintainer's record of one machine, held to the tree by their digests like every
 other capture. A host can say all of this in its own interface; see `docs/harness-acp.md`.
