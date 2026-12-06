@@ -782,7 +782,7 @@ fn codex_acp() -> AcpProfile {
     .with_vendor_environment_keys(&["NO_BROWSER", "CODEX_HOME"])
     .with_verification(VerificationEvidence {
         agent_version: "@agentclientprotocol/codex-acp 2.6.0",
-        checked_on: "2026-11-14",
+        checked_on: "2026-11-18",
         method: VerificationMethod::CommittedCapture,
         source: "fixtures/acp/codex-acp/contract",
     })
@@ -815,7 +815,7 @@ fn claude_agent_acp() -> AcpProfile {
     .with_vendor_environment_keys(&["CLAUDE_CONFIG_DIR"])
     .with_verification(VerificationEvidence {
         agent_version: "0.107.0",
-        checked_on: "2026-11-14",
+        checked_on: "2026-11-18",
         method: VerificationMethod::CommittedCapture,
         source: "fixtures/acp/claude-agent-acp/contract",
     })
@@ -1015,6 +1015,47 @@ mod tests {
                     path.display(),
                     profile.id
                 );
+            }
+        }
+    }
+
+    /// A maintainer capture's manifest names the build and the day it was taken; the record that
+    /// cites it has to name the same ones. A recapture that moved the manifest without the record
+    /// left `claude-agent-acp` and `codex-acp` claiming a day four days early.
+    #[test]
+    fn a_capture_record_names_the_build_and_day_its_manifest_records() {
+        for profile in builtin_profiles() {
+            for evidence in &profile.evidence {
+                if evidence.method != VerificationMethod::CommittedCapture {
+                    continue;
+                }
+                let manifest = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+                    .join(evidence.source)
+                    .join("manifest.json");
+                let text = std::fs::read_to_string(&manifest).unwrap_or_else(|error| {
+                    panic!(
+                        "expected a manifest at {} | received {error}",
+                        manifest.display()
+                    )
+                });
+                let manifest: serde_json::Value = serde_json::from_str(&text)
+                    .unwrap_or_else(|error| panic!("expected manifest JSON | received {error}"));
+                // A reproducible capture records neither: the pin says which build it is.
+                if let Some(captured_at) = manifest["capturedAt"].as_str() {
+                    assert_eq!(
+                        evidence.checked_on, captured_at,
+                        "expected {}'s capture record dated as its manifest | received {:?}",
+                        profile.id, evidence.checked_on
+                    );
+                }
+                if let Some(captured_from) = manifest["capturedFrom"].as_str() {
+                    assert!(
+                        captured_from.contains(evidence.agent_version),
+                        "expected {}'s capture record to name the build in {captured_from:?} | received {:?}",
+                        profile.id,
+                        evidence.agent_version
+                    );
+                }
             }
         }
     }

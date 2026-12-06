@@ -840,8 +840,8 @@ held back.
 | [`gemini`][p-gemini]           | `gemini --acp`                       | none; inside `gemini` | none                                |
 | [`copilot`][p-copilot]         | `copilot --acp`                      | `copilot login`       | none                                |
 | [`goose`][p-goose]             | `goose acp --with-builtin developer` | `goose configure`     | none                                |
-| [`codex-acp`][p-codex]         | `codex-acp`                          | `codex login`         | captured handshake, 2026-11-14      |
-| [`claude-agent-acp`][p-claude] | `claude-agent-acp`                   | `claude auth login`   | captured handshake, 2026-11-14      |
+| [`codex-acp`][p-codex]         | `codex-acp`                          | `codex login`         | captured handshake, 2026-11-18      |
+| [`claude-agent-acp`][p-claude] | `claude-agent-acp`                   | `claude auth login`   | captured handshake, 2026-11-18      |
 | [`antigravity`][p-antigravity] | `agy acp`                            | `agy acp --login`     | live and capture, 2026-12-06        |
 | `custom`                       | the host's own argv                  | the host's own        | whatever the host records           |
 
@@ -897,9 +897,12 @@ Keychain or Windows Credential Manager sign-in is not hidden by a scratch home, 
 `session-new.json` is committed for it.
 `opencode` 1.19.6 was recaptured on 2026-11-28 (1.19.5 on 2026-11-07; the `initialize` answer
 differs only in `agentInfo.version`), and `codex-acp` 2.6.0 and `claude-agent-acp` 0.107.0
-were captured on 2026-11-14. Those three carry the second kind alone and are deliberately **not**
-verified. Each committed capture is an `initialize` probe whose manifest records `sessionOpened: false`; calling that verified would
-claim a session nobody opened. A profile with no evidence at all is a documented entry nobody has
+were captured on 2026-11-14 and again on 2026-11-18 with `--open-session`. Those three carry the
+second kind alone and are deliberately **not** verified. `opencode`'s capture is an `initialize`
+probe; the two adapters' also sent `session/new`. `codex-acp` answered it with a login refusal
+(`sessionOpened: false`), and `claude-agent-acp` opened a session (`sessionOpened: true`) that
+was never prompted. Neither is a session that answered, so calling either verified would claim a
+turn nobody drove. A profile with no evidence at all is a documented entry nobody has
 run; a host can say so in its own interface, and nothing here pretends otherwise.
 
 A capture is not automatically reproducible. `scripts/install-vendor-cli.sh` pins `claude`, `codex`,

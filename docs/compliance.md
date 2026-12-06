@@ -726,7 +726,7 @@ Some profiles need a note beyond the link:
 Only `cursor`, `grok` and `antigravity` answer `AcpProfile::is_verified()`, and each carries two records: the live
 `tests/smoke.rs` run that earned it, and the `initialize` handshake captured beside it under
 `fixtures/acp/`. `opencode`, `codex-acp` and `claude-agent-acp` carry the committed-capture record
-alone — each handshake was captured, no session was opened, and none is verified. Every other entry is documented and nobody has driven
+alone — each handshake was captured, no turn was driven, and none is verified. Every other entry is documented and nobody has driven
 the agent.
 
 None of `cursor-agent`, `grok`, `codex-acp` and `claude-agent-acp` has a pinned installer in
