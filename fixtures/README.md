@@ -8,6 +8,7 @@ Public contract directories are regenerated at the exact CLI versions pinned by 
 cargo run -p mea -- capture --harness claude --out fixtures/claude
 cargo run -p mea -- capture --harness codex --out fixtures/codex
 cargo run -p mea -- capture --harness acp --profile opencode --out fixtures/acp/opencode
+cargo run -p mea -- capture --harness acp --profile antigravity --out fixtures/acp/antigravity
 ```
 
 These captures make no login request. Claude reads `--version` and `--help`. Codex reads its
@@ -197,7 +198,7 @@ unless a review lists them, so declare such a map `UserChosen` when you review i
 **Reproducible public contracts.** CI can install the CLI that produced them at the pin and record
 them again, so a difference is a vendor change and the drift lane says so. Their manifests carry
 `"reproducible": true`. The class is exactly the vendors `scripts/install-vendor-cli.sh` can
-install — `claude`, `codex` and `opencode` — and nothing else: `mea` derives the member from that
+install — `claude`, `codex`, `opencode` and `antigravity` — and nothing else: `mea` derives the member from that
 list and a test compares the two, so a capture cannot claim a pin the installer does not have.
 
 **Labelled maintainer captures.** Recorded on a maintainer's machine against an agent CI does not
@@ -217,12 +218,6 @@ agent installed:
 ```sh
 cargo run -p mea -- capture --harness acp --profile cursor --out fixtures/acp/cursor
 cargo run -p mea -- capture --harness acp --profile grok --out fixtures/acp/grok
-```
-
-`fixtures/acp/antigravity/` is this class as well, `initialize` only:
-
-```sh
-cargo run -p mea -- capture --harness acp --profile antigravity --out fixtures/acp/antigravity
 ```
 
 The two adapters are installed from npm into a fresh, empty directory at an exact version, without

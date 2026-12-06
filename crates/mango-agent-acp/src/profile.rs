@@ -687,8 +687,8 @@ fn antigravity() -> AcpProfile {
         method: VerificationMethod::LiveSession,
         source: SMOKE_TEST,
     })
-    // The handshake of the same build, `initialize` only. `reproducible: false` until a pinned
-    // installer lands.
+    // The handshake of the same build, `initialize` only. The pinned lane installs this build
+    // from the vendor's GitHub release and records it again on every pull request.
     .with_verification(VerificationEvidence {
         agent_version: "1.5.25",
         checked_on: "2026-12-06",
