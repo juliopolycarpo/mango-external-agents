@@ -1296,6 +1296,47 @@ mod tests {
         }
     }
 
+    /// Antigravity CLI 1.5.25 answers `initialize` with snake_case copies of two members
+    /// (`load_session`, `session_capabilities`) beside the camelCase ones, plus `auth` and a
+    /// vendor `_meta`. The pinned schema crate has to ignore the copies rather than refuse the
+    /// handshake, and the camelCase members have to be the ones read.
+    #[test]
+    fn an_initialize_with_snake_case_duplicates_reads_the_camel_case_members() {
+        // The `result` of a live `agy acp` handshake on 2026-12-06, verbatim but for `authMethods`
+        // shortened to one entry (the list is not read here).
+        let result = serde_json::json!({
+            "protocolVersion": 1,
+            "agentCapabilities": {
+                "loadSession": true,
+                "load_session": true,
+                "promptCapabilities": {"image": true, "audio": false, "embeddedContext": true},
+                "sessionCapabilities": {
+                    "resume": {}, "close": {}, "load": {}, "list": {},
+                    "additionalDirectories": {}, "fork": {}
+                },
+                "session_capabilities": {
+                    "resume": {}, "close": {}, "load": {}, "list": {},
+                    "additionalDirectories": {}, "fork": {}
+                },
+                "auth": {"logout": {}},
+                "_meta": {"antigravity": {"tier": true, "systemPrompt": {"append": true}, "autoReview": true}}
+            },
+            "agentInfo": {"name": "Antigravity ACP Server", "version": "1.5.25"},
+            "authMethods": [
+                {"id": "oauth-personal", "name": "Log in with Google", "description": "Log in with your Google account"}
+            ]
+        });
+        let response: agent_client_protocol_schema::v1::InitializeResponse =
+            serde_json::from_value(result).unwrap_or_else(|error| {
+                panic!("expected an InitializeResponse | received a refusal: {error}")
+            });
+        let capabilities = AcpHarness::capabilities_from(&response.agent_capabilities);
+        assert!(
+            capabilities.resume && capabilities.images && capabilities.session_listing,
+            "expected resume, images and session listing from the camelCase members | received {capabilities:?}"
+        );
+    }
+
     /// MCP arguments are the server's own argv, so its flags are legitimate there.
     #[test]
     fn an_mcp_argument_may_start_with_a_dash() {

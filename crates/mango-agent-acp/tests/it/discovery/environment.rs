@@ -17,7 +17,7 @@ const BASE_LOCATIONS: [(&str, &str); 4] = [
 
 /// Variables no child may receive: a session directory, credentials, proxies that can carry
 /// userinfo, and the variables that make a process load code it was not shipped with.
-const NEVER_FORWARDED: [(&str, &str); 25] = [
+const NEVER_FORWARDED: [(&str, &str); 28] = [
     ("LD_PRELOAD", "/work/canary-preload.so"),
     ("LD_LIBRARY_PATH", "/work/canary-libs"),
     ("DYLD_INSERT_LIBRARIES", "/work/canary-insert.dylib"),
@@ -40,6 +40,11 @@ const NEVER_FORWARDED: [(&str, &str); 25] = [
         "GOOGLE_APPLICATION_CREDENTIALS",
         "/work/canary-credentials.json",
     ),
+    // Antigravity's API-key and Application Default Credentials sign-ins read these from the
+    // agent's own environment (`docs/ide/extensions/acp`); its profile forwards none of them.
+    ("GOOGLE_CLOUD_PROJECT", "canary-gcp-project"),
+    ("GOOGLE_CLOUD_LOCATION", "canary-gcp-location"),
+    ("AGY_ADC_AUTH", "canary-agy-adc"),
     ("GOOSE_PROVIDER__API_KEY", "canary-goose-key"),
     ("OPENCODE_SERVER_PASSWORD", "canary-opencode-password"),
     ("OPENCODE_CONFIG_CONTENT", "{\"canary\":true}"),

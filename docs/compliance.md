@@ -618,8 +618,9 @@ what was and was not found.
   advertises `mcpCapabilities.http`. Malformed entries are refused before launch, and the library
   does not edit persistent agent configuration. See [ACP session setup](https://agentclientprotocol.com/protocol/v1/session-setup).
 
-**Per profile.** Every agent below documents its own ACP mode, and for none of them was a statement
-about third-party harnesses found either way — "not found" is the finding, not "permitted".
+**Per profile.** Every agent below documents its own ACP mode. Antigravity CLI is the one whose
+terms address third-party harnesses (see its note below); for the others no statement was found
+either way — "not found" is the finding, not "permitted".
 
 | Agent              | Owner                         | ACP mode documented at                             |
 | ------------------ | ----------------------------- | -------------------------------------------------- |
@@ -631,6 +632,7 @@ about third-party harnesses found either way — "not found" is the finding, not
 | Goose              | Block                         | [Goose ACP guide source][goose-acp]                |
 | `codex-acp`        | OpenAI's CLI, via the adapter | [agentclientprotocol/codex-acp][codex-acp]         |
 | `claude-agent-acp` | Claude Code, via the adapter  | [agentclientprotocol/claude-agent-acp][claude-acp] |
+| Antigravity CLI    | Google                        | [Other editors (ACP)][antigravity-acp]             |
 
 [cursor-acp]: https://cursor.com/docs/cli/acp
 [grok-acp]: https://docs.x.ai/build/cli/headless-scripting
@@ -640,6 +642,8 @@ about third-party harnesses found either way — "not found" is the finding, not
 [goose-acp]: https://github.com/block/goose/blob/main/documentation/docs/gdk/acp/index.md
 [codex-acp]: https://github.com/agentclientprotocol/codex-acp
 [claude-acp]: https://github.com/agentclientprotocol/claude-agent-acp
+[antigravity-acp]: https://antigravity.google/docs/ide/extensions/acp
+[antigravity-terms]: https://antigravity.google/terms
 [github-tokens]: https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/about-authentication-to-github#githubs-token-formats
 [gitlab-tokens]: https://docs.gitlab.com/security/tokens/
 [slack-tokens]: https://api.slack.com/authentication/token-types
@@ -677,6 +681,22 @@ Some profiles need a note beyond the link:
   The [ACP guide][goose-acp], whose
   [source was read at this revision](https://github.com/block/goose/blob/7ba1b1625d9002f8e66230313c5ab772e35c4c1f/documentation/docs/gdk/acp/index.md),
   documents `goose acp` over stdio. This source check is not live CLI qualification.
+- **Antigravity's terms permit an ACP wrapper of the unmodified CLI, and nothing around it.** The
+  [Antigravity terms][antigravity-terms], read 2026-12-06, forbid "(a) using entitlements or
+  credentials (such as OAuth tokens) provided by the Antigravity service directly within
+  third-party software, tools, or services outside the official Antigravity runtime; (b) modifying
+  or bypassing the Antigravity runtime, or repurposing the Antigravity harness to act as a raw model
+  proxy for an external agent loop or inference backend; or (c) sharing, pooling, or reselling
+  individual entitlements across multiple users", and continue: "However, running the unmodified
+  Antigravity harness through its supported interfaces—such as wrapping it with a third-party user
+  interface (e.g., via agent client protocol) […]—is permitted." A violation suspends the user's
+  Antigravity access. The profile therefore launches exactly `agy acp`, the [documented
+  command][antigravity-acp]: no undocumented flag, no `--dangerously-skip-permissions`, no
+  `authenticate`, no credential read and no API key or Application Default Credentials variable
+  forwarded. The same terms record interactions for product improvement and put a chosen Claude
+  model under Anthropic's commercial terms; a host links them rather than paraphrasing them.
+  Headless `agy -p` is declined because it has no approval channel
+  ([harness guide](harness-acp.md#headless-mode-declined)).
 - **Gemini's terms and privacy vary by the authentication method the user chose.** The profile links
   Google's general pages; a host whose disclosure has to be exact should read Gemini CLI's own
   terms-and-privacy index.
@@ -714,5 +734,5 @@ None of `cursor-agent`, `grok`, `codex-acp` and `claude-agent-acp` has a pinned 
 them; they are a maintainer's record of one machine, held to the tree by their digests like every
 other capture. A host can say all of this in its own interface; see `docs/harness-acp.md`.
 
-**Quotes:** none of these vendors publishes an operative sentence about third-party harnesses for its
-ACP mode, so there is nothing to quote.
+**Quotes:** apart from Antigravity, quoted in its note above, none of these vendors publishes an
+operative sentence about third-party harnesses for its ACP mode, so there is nothing to quote.

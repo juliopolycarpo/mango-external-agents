@@ -85,3 +85,29 @@ async fn one_line_over_the_cap_reports_unknown_and_reaps_the_child() {
     );
     assert_eq!(launcher.live_children(), 0, "expected the child reaped");
 }
+
+/// `agy --version` prints the bare build number and nothing else.
+#[tokio::test]
+async fn antigravity_reads_a_bare_version_line() {
+    let launcher = FakeLauncher::new();
+    launcher.push(FakeProcess::responding(|_| Vec::new()).with_greeting(["1.5.25"]));
+    let discovery = AcpHarness::builtin("antigravity")
+        .expect("expected the Antigravity profile")
+        .discover(&host(Arc::new(launcher.clone())))
+        .await
+        .expect("expected discovery to succeed for a working agent");
+    assert_eq!(
+        discovery.version.as_deref(),
+        Some("1.5.25"),
+        "expected the bare version line read | received {:?}",
+        discovery.version
+    );
+    assert_eq!(
+        launcher
+            .launches()
+            .first()
+            .map(|launch| launch.argv.clone()),
+        Some(vec![String::from("agy"), String::from("--version")]),
+        "expected the probe to run `agy --version`"
+    );
+}
