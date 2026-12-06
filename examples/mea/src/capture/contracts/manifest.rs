@@ -35,7 +35,7 @@ pub const MANIFEST: &str = "manifest.json";
 /// the CLI that produced it back on a runner at the pin. That is exactly the set of vendors the
 /// installer knows, which is why `the_pinned_vendor_list_matches_the_installer` reads the script
 /// rather than trusting this list.
-const PINNED_VENDORS: &[&str] = &["claude", "codex", "opencode"];
+const PINNED_VENDORS: &[&str] = &["claude", "codex", "opencode", "antigravity"];
 
 /// Whether a capture of `vendor` is one CI can record again.
 ///

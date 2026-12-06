@@ -25,6 +25,7 @@ env:
   CLAUDE_VERSION: 2.1.332
   CODEX_VERSION: 0.172.0
   OPENCODE_VERSION: 1.19.6
+  ANTIGRAVITY_VERSION: 1.5.25
 
 jobs:
   pinned:
@@ -57,6 +58,7 @@ jobs:
           scripts/install-vendor-cli.sh claude "$CLAUDE_VERSION" "$bin_dir"
           scripts/install-vendor-cli.sh codex "$CODEX_VERSION" "$bin_dir"
           scripts/install-vendor-cli.sh opencode "$OPENCODE_VERSION" "$bin_dir"
+          scripts/install-vendor-cli.sh antigravity "$ANTIGRAVITY_VERSION" "$bin_dir"
           echo "$bin_dir" >> "$GITHUB_PATH"
       - name: Reproduce the public contracts
         run: |
@@ -72,6 +74,8 @@ jobs:
           scripts/check-vendor-contract.sh codex "$capture_dir/codex-expected" "$capture_dir/codex"
           cargo run --locked -p mea -- capture --harness acp:opencode --out "$capture_dir/acp/opencode"
           scripts/check-vendor-contract.sh acp-opencode fixtures/acp/opencode/contract "$capture_dir/acp/opencode/contract"
+          cargo run --locked -p mea -- capture --harness acp:antigravity --out "$capture_dir/acp/antigravity"
+          scripts/check-vendor-contract.sh acp-antigravity fixtures/acp/antigravity/contract "$capture_dir/acp/antigravity/contract"
 
   latest-capture:
     name: Latest public contract (${{ matrix.vendor }})
@@ -83,7 +87,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        vendor: [claude, codex, acp-opencode]
+        vendor: [claude, codex, acp-opencode, acp-antigravity]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -104,6 +108,7 @@ jobs:
             claude) scripts/install-vendor-cli.sh claude latest "$bin_dir" ;;
             codex) scripts/install-vendor-cli.sh codex latest "$bin_dir" ;;
             acp-opencode) scripts/install-vendor-cli.sh opencode latest "$bin_dir" ;;
+            acp-antigravity) scripts/install-vendor-cli.sh antigravity latest "$bin_dir" ;;
           esac
           echo "$bin_dir" >> "$GITHUB_PATH"
       - name: Watch the Claude --bare reference
@@ -134,6 +139,7 @@ jobs:
               rm -f "$capture_dir/observed/schema/PIN"
               ;;
             acp-opencode) cargo run --locked -p mea -- capture --harness acp:opencode --out "$capture_dir/acp/opencode" ;;
+            acp-antigravity) cargo run --locked -p mea -- capture --harness acp:antigravity --out "$capture_dir/acp/antigravity" ;;
           esac
       - name: Watch the subcommand help for an ACP flag
         id: subcommand-help
@@ -168,7 +174,7 @@ jobs:
           # when there is one.
           docs_failed=false
           docs_report="$result_dir/acp-docs.md"
-          if [ "$vendor" != 'acp-opencode' ] && [ "${{ steps.acp-docs.outcome }}" != 'success' ]; then
+          if { [ "$vendor" = 'claude' ] || [ "$vendor" = 'codex' ]; } && [ "${{ steps.acp-docs.outcome }}" != 'success' ]; then
             docs_failed=true
           fi
           # The subcommand help watch needs the capture's help text, so it is skipped when the
@@ -211,6 +217,10 @@ jobs:
             acp-opencode)
               committed='fixtures/acp/opencode/contract'
               observed="$RUNNER_TEMP/vendor-contract/acp/opencode/contract"
+              ;;
+            acp-antigravity)
+              committed='fixtures/acp/antigravity/contract'
+              observed="$RUNNER_TEMP/vendor-contract/acp/antigravity/contract"
               ;;
           esac
           if scripts/write-vendor-drift-report.sh "$vendor" "$committed" "$observed" "$report"; then
@@ -279,7 +289,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        vendor: [claude, codex, acp-opencode]
+        vendor: [claude, codex, acp-opencode, acp-antigravity]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

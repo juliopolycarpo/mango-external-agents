@@ -72,6 +72,15 @@ test_vendor_release_mapping() {
   assert_eq "$(asset_name codex windows-x64)" 'codex-x86_64-pc-windows-msvc.exe.zip' 'Codex Windows asset'
   assert_eq "$(asset_name claude darwin-arm64)" 'claude-darwin-arm64.tar.gz' 'Claude macOS asset'
   assert_eq "$(asset_name opencode linux-x64)" 'opencode-linux-x64.tar.gz' 'OpenCode Linux asset'
+  assert_eq "$(vendor_repo antigravity)" 'google-antigravity/antigravity-cli' 'Antigravity release repository'
+  assert_eq "$(release_tag antigravity 1.5.25)" '1.5.25' 'Antigravity pinned release tag'
+  assert_eq "$(asset_name antigravity darwin-arm64)" 'agy_cli_mac_arm64.tar.gz' 'Antigravity macOS asset'
+  assert_eq "$(binary_name antigravity windows-x64)" 'agy.exe' 'Antigravity installed Windows name'
+  assert_eq "$(binary_name antigravity linux-x64)" 'agy' 'Antigravity installed name'
+  assert_eq "$(released_binary_name antigravity windows-x64 agy_cli_windows_x64.zip)" \
+    'antigravity.exe' 'Antigravity release Windows binary name'
+  assert_eq "$(released_binary_name antigravity linux-x64 agy_cli_linux_x64.tar.gz)" \
+    'antigravity' 'Antigravity release binary name'
   assert_eq "$(binary_name codex windows-x64)" 'codex.exe' 'Codex installed Windows name'
   assert_eq "$(released_binary_name codex linux-x64 codex-x86_64-unknown-linux-musl.tar.gz)" \
     'codex-x86_64-unknown-linux-musl' 'Codex release binary name'
@@ -120,18 +129,19 @@ for number, line in enumerate(Path(sys.argv[1]).read_text().splitlines(), 1):
     fields = line.split()
     assert len(fields) == 4, f"expected four registry fields at line {number}"
     vendor, version, asset, digest = fields
-    assert vendor in {"claude", "codex", "opencode"}, f"unknown registry vendor at line {number}"
+    assert vendor in {"claude", "codex", "opencode", "antigravity"}, f"unknown registry vendor at line {number}"
     assert re.fullmatch(r"[0-9a-f]{64}", digest), f"invalid pinned SHA-256 at line {number}"
     key = (vendor, version, asset)
     assert key not in seen, f"duplicate pinned checksum entry at line {number}"
     seen.add(key)
 PYREGISTRY
 
-  for vendor in claude codex opencode; do
+  for vendor in claude codex opencode antigravity; do
     case "$vendor" in
       claude) key='CLAUDE_VERSION:' ;;
       codex) key='CODEX_VERSION:' ;;
       opencode) key='OPENCODE_VERSION:' ;;
+      antigravity) key='ANTIGRAVITY_VERSION:' ;;
     esac
     version=$(awk -v key="$key" '$1 == key { print $2 }' "$workflow")
     if [ -z "$version" ]; then

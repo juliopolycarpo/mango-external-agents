@@ -8,11 +8,12 @@ On pull requests, `pinned` runs on Ubuntu, macOS, and Windows. It downloads the 
 release asset for each vendor, generates the public contracts into a scratch directory, and compares
 them with the committed files:
 
-| Vendor       | Pin       | Reproduced public artifact                                   |
-| ------------ | --------- | ------------------------------------------------------------ |
-| Claude Code  | `2.1.332` | `fixtures/claude/contract/`                                  |
-| OpenAI Codex | `0.172.0` | `fixtures/codex/contract/` and the vendored schema inventory |
-| OpenCode ACP | `1.19.6`  | `fixtures/acp/opencode/contract/`                            |
+| Vendor          | Pin       | Reproduced public artifact                                   |
+| --------------- | --------- | ------------------------------------------------------------ |
+| Claude Code     | `2.1.332` | `fixtures/claude/contract/`                                  |
+| OpenAI Codex    | `0.172.0` | `fixtures/codex/contract/` and the vendored schema inventory |
+| OpenCode ACP    | `1.19.6`  | `fixtures/acp/opencode/contract/`                            |
+| Antigravity ACP | `1.5.25`  | `fixtures/acp/antigravity/contract/`                         |
 
 The reproduction pins select the builds whose public artifacts CI regenerates. Codex's supported
 minimum is now 0.166.0 because its documented explicit gateway readiness handshake prevents
@@ -25,9 +26,12 @@ an archive, the installer verifies its SHA-256 against [the recorded per-platfor
 Those digests came from the vendor release assets' GitHub API metadata. The weekly latest lane instead
 verifies each downloaded archive against that release's current API digest; it intentionally has no
 in-repository checksum because finding a new release is its purpose. This is only a CI pinning
-mechanism. People install the CLIs using the vendors' documented native installers: [Claude Code setup](https://code.claude.com/docs/en/setup), [Codex CLI setup](https://learn.chatgpt.com/docs/codex/cli), and [OpenCode installation](https://opencode.ai/docs/).
-OpenCode documents `opencode acp` as its JSON-RPC-over-stdio ACP command, and Codex documents the
-app-server surface used to generate the schema inventory.
+mechanism. People install the CLIs using the vendors' documented native installers: [Claude Code setup](https://code.claude.com/docs/en/setup), [Codex CLI setup](https://learn.chatgpt.com/docs/codex/cli), [OpenCode installation](https://opencode.ai/docs/), and [Antigravity installation](https://antigravity.google/docs/install).
+OpenCode documents `opencode acp` and Antigravity documents `agy acp` as their JSON-RPC-over-stdio ACP
+commands, and Codex documents the app-server surface used to generate the schema inventory.
+Antigravity publishes a release every day, so its latest lane reports drift on most runs, if only in
+`agentInfo.version`. Its release archives hold the binary as `antigravity`; the installer puts it
+on `PATH` as `agy`, the name the vendor's own installer uses and the profile launches.
 
 `fixtures/**/transcripts/` and the versioned files in `fixtures/claude/help/` are **archival
 captures**. They prove historical behavior, may include model output or account-dependent state, and

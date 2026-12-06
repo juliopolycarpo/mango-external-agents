@@ -902,9 +902,9 @@ verified. Each committed capture is an `initialize` probe whose manifest records
 claim a session nobody opened. A profile with no evidence at all is a documented entry nobody has
 run; a host can say so in its own interface, and nothing here pretends otherwise.
 
-A capture is not automatically reproducible. `scripts/install-vendor-cli.sh` pins `claude`, `codex`
-and `opencode` and nothing else, so `fixtures/acp/cursor/`, `fixtures/acp/grok/`,
-`fixtures/acp/codex-acp/`, `fixtures/acp/claude-agent-acp/` and `fixtures/acp/antigravity/` declare `reproducible: false` and
+A capture is not automatically reproducible. `scripts/install-vendor-cli.sh` pins `claude`, `codex`,
+`opencode` and `antigravity` and nothing else, so `fixtures/acp/cursor/`, `fixtures/acp/grok/`,
+`fixtures/acp/codex-acp/` and `fixtures/acp/claude-agent-acp/` declare `reproducible: false` and
 record `capturedFrom` and `capturedAt` in place of a promise no lane keeps. Both adapters can be
 recaptured; [the decision not to schedule it](vendor-drift.md#adapter-captures-not-a-scheduled-lane)
 rests on what a recapture would add.

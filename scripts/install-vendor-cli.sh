@@ -8,11 +8,11 @@
 # moving release is a pin. It never signs in to the CLI and it does not put the binary on a user's
 # PATH.
 #
-# Usage: scripts/install-vendor-cli.sh <claude|codex|opencode> <version|latest> <bin-dir>
+# Usage: scripts/install-vendor-cli.sh <claude|codex|opencode|antigravity> <version|latest> <bin-dir>
 set -euo pipefail
 
 usage() {
-  echo "usage: scripts/install-vendor-cli.sh <claude|codex|opencode> <version|latest> <bin-dir>" >&2
+  echo "usage: scripts/install-vendor-cli.sh <claude|codex|opencode|antigravity> <version|latest> <bin-dir>" >&2
 }
 
 vendor_repo() {
@@ -20,8 +20,9 @@ vendor_repo() {
     claude) printf '%s\n' 'anthropics/claude-code' ;;
     codex) printf '%s\n' 'openai/codex' ;;
     opencode) printf '%s\n' 'anomalyco/opencode' ;;
+    antigravity) printf '%s\n' 'google-antigravity/antigravity-cli' ;;
     *)
-      printf 'expected vendor claude, codex or opencode, received %s\n' "$1" >&2
+      printf 'expected vendor claude, codex, opencode or antigravity, received %s\n' "$1" >&2
       return 2
       ;;
   esac
@@ -41,6 +42,8 @@ release_tag() {
   case "$vendor" in
     codex) printf 'rust-v%s\n' "$version" ;;
     claude | opencode) printf 'v%s\n' "$version" ;;
+    # Antigravity tags its releases with the bare version.
+    antigravity) printf '%s\n' "$version" ;;
   esac
 }
 
@@ -88,6 +91,13 @@ asset_name() {
     opencode/darwin-arm64) printf '%s\n' 'opencode-darwin-arm64.zip' ;;
     opencode/windows-x64) printf '%s\n' 'opencode-windows-x64.zip' ;;
     opencode/windows-arm64) printf '%s\n' 'opencode-windows-arm64.zip' ;;
+    # The glibc builds; the `_musl` Linux archives beside them are not what the runners need.
+    antigravity/linux-x64) printf '%s\n' 'agy_cli_linux_x64.tar.gz' ;;
+    antigravity/linux-arm64) printf '%s\n' 'agy_cli_linux_arm64.tar.gz' ;;
+    antigravity/darwin-x64) printf '%s\n' 'agy_cli_mac_x64.tar.gz' ;;
+    antigravity/darwin-arm64) printf '%s\n' 'agy_cli_mac_arm64.tar.gz' ;;
+    antigravity/windows-x64) printf '%s\n' 'agy_cli_windows_x64.zip' ;;
+    antigravity/windows-arm64) printf '%s\n' 'agy_cli_windows_arm64.zip' ;;
     *)
       printf 'expected a release asset for %s on %s, received none\n' "$vendor" "$target" >&2
       return 2
@@ -97,6 +107,9 @@ asset_name() {
 
 binary_name() {
   case "$1/$2" in
+    # The profile launches `agy`, the name the vendor's own installer puts on PATH.
+    antigravity/windows-*) printf '%s\n' 'agy.exe' ;;
+    antigravity/*) printf '%s\n' 'agy' ;;
     codex/windows-* | claude/windows-* | opencode/windows-*) printf '%s.exe\n' "$1" ;;
     *) printf '%s\n' "$1" ;;
   esac
@@ -111,6 +124,13 @@ released_binary_name() {
     codex)
       name="${asset%.tar.gz}"
       printf '%s\n' "${name%.zip}"
+      ;;
+    # The archive holds the binary as `antigravity`; it is installed as `agy`.
+    antigravity)
+      case "$target" in
+        windows-*) printf '%s\n' 'antigravity.exe' ;;
+        *) printf '%s\n' 'antigravity' ;;
+      esac
       ;;
     *) binary_name "$vendor" "$target" ;;
   esac
