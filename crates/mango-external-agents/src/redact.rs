@@ -288,6 +288,7 @@ const KNOWN_PROGRAMS: &[&str] = &[
     "goose",
     "codex-acp",
     "claude-agent-acp",
+    "agy",
 ];
 
 fn is_known_program(name: &str) -> bool {
@@ -564,6 +565,7 @@ mod tests {
             "goose",
             "codex-acp",
             "claude-agent-acp",
+            "agy",
         ] {
             assert_eq!(
                 program_name(&format!("/private/bin/{program}")),

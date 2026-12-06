@@ -478,6 +478,7 @@ pub fn builtin_profiles() -> Vec<Arc<AcpProfile>> {
         Arc::new(goose()),
         Arc::new(codex_acp()),
         Arc::new(claude_agent_acp()),
+        Arc::new(antigravity()),
     ]
 }
 
@@ -643,6 +644,41 @@ fn gemini() -> AcpProfile {
     // <https://github.com/google-gemini/gemini-cli/blob/main/docs/reference/configuration.md>.
     // `GEMINI_API_KEY` and `GOOGLE_APPLICATION_CREDENTIALS` are not forwarded.
     .with_vendor_environment_keys(&["GEMINI_CLI_HOME"])
+}
+
+/// Antigravity CLI in ACP mode.
+///
+/// Google documents exactly one launch, `agy` with the single argument `acp`, at
+/// <https://antigravity.google/docs/ide/extensions/acp>, and its terms (clause 6,
+/// <https://antigravity.google/terms>, read 2026-12-06) name wrapping the unmodified CLI "via agent
+/// client protocol" as a permitted interface. No flag is added: the undocumented ones the binary
+/// accepts (`--cloud_code_endpoint`, `--override_user_agent_name`, `--gemini-dir`, `--worker`)
+/// would be the runtime modified, and `--dangerously-skip-permissions` would grant on the
+/// library's behalf.
+///
+/// `session/new` advertises mode ids (`default`, `accept-edits`, `auto`, `plan`), but the ACP guide
+/// documents none of them and none means "acts without asking", so no mode is mapped and
+/// `FullAccess` stays refused. Credentials live in the OS keyring; the sign-in state stays
+/// `Unknown` until `session/new` answers `-32000`, and the remedy is the documented
+/// `agy acp --login`. No relocation variable is documented, so no environment key is forwarded:
+/// `GEMINI_API_KEY`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` and `AGY_ADC_AUTH` never reach
+/// the process.
+fn antigravity() -> AcpProfile {
+    profile(
+        "antigravity",
+        "Antigravity CLI",
+        VendorInfo {
+            company: "Google",
+            terms_url: "https://antigravity.google/terms",
+            privacy_url: "https://policies.google.com/privacy",
+            // A live session's `available_commands_update` listed the user's skills beside the
+            // built-in commands (1.5.25, 2026-12-06).
+            skills_are_slash_commands: true,
+        },
+        &["agy", "acp"],
+        "https://antigravity.google/docs/ide/extensions/acp",
+    )
+    .with_login_hint("agy acp --login")
 }
 
 /// GitHub Copilot CLI in ACP mode.
@@ -1007,6 +1043,29 @@ mod tests {
                 profile.id
             );
         }
+    }
+
+    /// Antigravity's terms permit the unmodified CLI behind ACP and nothing around it, so the
+    /// profile is held to the one documented launch: no extra flag, no mode that grants, no
+    /// variable that would carry an API key or relocate the sign-in.
+    #[test]
+    fn antigravity_launches_only_the_documented_command() {
+        let profile = builtin_profile("antigravity").expect("expected the Antigravity profile");
+        assert_eq!(
+            profile.argv,
+            vec!["agy", "acp"],
+            "expected exactly `agy acp` | received {:?}",
+            profile.argv
+        );
+        assert_eq!(profile.version_argv, vec!["agy", "--version"]);
+        assert_eq!(profile.login_text(), "agy acp --login");
+        assert_eq!(profile.modes, SessionModeIds::UNKNOWN);
+        assert!(
+            profile.vendor_environment_keys.is_empty(),
+            "expected no forwarded variable | received {:?}",
+            profile.vendor_environment_keys
+        );
+        assert_eq!(profile.vendor.company, "Google");
     }
 
     #[test]

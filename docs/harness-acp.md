@@ -842,6 +842,7 @@ held back.
 | [`goose`][p-goose]             | `goose acp --with-builtin developer` | `goose configure`     | none                                |
 | [`codex-acp`][p-codex]         | `codex-acp`                          | `codex login`         | captured handshake, 2026-11-14      |
 | [`claude-agent-acp`][p-claude] | `claude-agent-acp`                   | `claude auth login`   | captured handshake, 2026-11-14      |
+| [`antigravity`][p-antigravity] | `agy acp`                            | `agy acp --login`     | none                                |
 | `custom`                       | the host's own argv                  | the host's own        | whatever the host records           |
 
 [p-cursor]: https://cursor.com/docs/cli/acp
@@ -850,6 +851,7 @@ held back.
 [p-opencode]: https://opencode.ai/docs/acp/
 [p-gemini]: https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/acp-mode.md
 [p-copilot]: https://docs.github.com/copilot/reference/copilot-cli-reference/acp-server
+[p-antigravity]: https://antigravity.google/docs/ide/extensions/acp
 
 Goose's ACP guide was re-read on 2026-10-22 at
 [revision `7ba1b162`](https://github.com/block/goose/blob/7ba1b1625d9002f8e66230313c5ab772e35c4c1f/documentation/docs/gdk/acp/index.md).
@@ -1005,6 +1007,50 @@ names the extra key, for example
 Doing so makes the host responsible for the executable it names, the same as `ExecutablePath` does
 for a dedicated harness.
 
+### Antigravity CLI
+
+Google documents one launch for an ACP client: `agy` with the single argument `acp`, over stdio,
+in [Other editors (ACP)][p-antigravity] and the shorter [CLI page](https://antigravity.google/docs/cli/acp)
+(both read 2026-12-06). The [Antigravity terms](https://antigravity.google/terms/), clause 6, name
+"wrapping it with a third-party user interface (e.g., via agent client protocol)" as a supported
+interface and forbid modifying or bypassing the runtime, using its OAuth tokens outside it, and
+sharing an entitlement. So the profile adds nothing to that argv. `agy acp --help` also lists
+`--cloud_code_endpoint`, `--override_user_agent_name`, `--gemini-dir` and `--worker`, which the
+guide does not document; `--dangerously-skip-permissions` is documented and would grant every
+request on the library's behalf. None of them is used.
+
+- **Sign-in.** Credentials live in the OS keyring. The library sends no `authenticate` and reads
+  no credential, so discovery reports `Unknown`; a `session/new` without a sign-in answers
+  `-32000 Authentication required`, which becomes `AuthRequired` with `agy acp --login` as the
+  text a host shows. The guide's API-key and Application Default Credentials methods read
+  `GEMINI_API_KEY`, `GOOGLE_CLOUD_PROJECT` and `GOOGLE_CLOUD_LOCATION` from the agent's environment;
+  none is forwarded, so those sign-ins are not available through this profile.
+- **Keyring reach.** The base allowlist drops `DBUS_SESSION_BUS_ADDRESS` and `XDG_RUNTIME_DIR`. On a
+  Linux desktop whose keyring is the Secret Service, the agent may therefore not reach a sign-in
+  that works in the user's terminal. That case has not been checked here; it is an open limitation.
+- **Handshake.** 1.5.25 answers `initialize` with snake_case copies of `loadSession` and
+  `sessionCapabilities` beside the camelCase members. The schema crate ignores the copies; a unit
+  test in `harness.rs` holds that.
+- **Modes.** `session/new` advertises `default`, `accept-edits`, `auto` and `plan`. The ACP guide
+  documents none of them and none acts without asking, so no mode is mapped and `FullAccess` stays
+  `NotOfferedByVendor`. Model and thinking level arrive as session config options (categories
+  `model` and `thought_level`).
+- **Slash commands.** A live session's `available_commands_update` listed the user's skills beside
+  the built-in commands, so the profile sets `skills_are_slash_commands`.
+
+#### Headless mode: declined
+
+`agy -p` ([Headless mode](https://antigravity.google/docs/cli/headless)) has no approval
+channel: an action that needs approval is soft-denied, the run exits `0`, and the only way to let
+it proceed is a settings rule or `--dangerously-skip-permissions`. Approvals here are brokered and
+never answered by the library, so print mode cannot carry a session. Its turn-complete check was
+also reported lost through 1.4.10 on Linux and Windows
+([google-antigravity/antigravity-cli#318](https://github.com/google-antigravity/antigravity-cli/issues/318),
+closed as obsolete). A bounded run on 2026-12-06,
+`agy -p "reply OK" --output-format stream-json --print-timeout 60s` under `timeout 90` with 1.5.25 on
+Linux, emitted its `result` event and exited `0` in 5 seconds, so that report no longer reproduces
+here; the approval channel alone decides it.
+
 ### No version floors
 
 No built-in profile pins a `minimum_version`. A floor nobody has checked would refuse a build that
@@ -1064,7 +1110,9 @@ select an executable rather than a location (see
 `OPENCODE_CONFIG_CONTENT` and `OPENCODE_SERVER_PASSWORD`; Gemini's `GEMINI_API_KEY`,
 `GOOGLE_APPLICATION_CREDENTIALS` and the `GEMINI_CLI_*_PATH` file overrides; Copilot's
 `COPILOT_CACHE_HOME` (cache only), `COPILOT_GITHUB_TOKEN`, `GH_TOKEN` and `GITHUB_TOKEN`; Goose's
-`GOOSE_PROVIDER__API_KEY`, `GOOSE_DISABLE_KEYRING` and the Langfuse keys; every `*_PROXY`.
+`GOOSE_PROVIDER__API_KEY`, `GOOSE_DISABLE_KEYRING` and the Langfuse keys; Antigravity's
+`GEMINI_API_KEY`, `GOOGLE_CLOUD_PROJECT`, `GOOGLE_CLOUD_LOCATION` and `AGY_ADC_AUTH` (it documents
+no home-relocation variable, so its profile adds no key); every `*_PROXY`.
 
 #### Why each base location key is there
 
