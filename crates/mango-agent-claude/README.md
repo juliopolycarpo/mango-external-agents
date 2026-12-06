@@ -5,8 +5,8 @@ Claude Code harness for
 
 ```toml
 [dependencies]
-mango-external-agents = "0.11"
-mango-agent-claude = "0.11"
+mango-external-agents = "0.12"
+mango-agent-claude = "0.12"
 ```
 
 The harness drives only the vendor's official CLI through its documented programmatic surface —

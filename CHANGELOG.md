@@ -4,6 +4,76 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com), and this
 project adheres to [Semantic Versioning](https://semver.org).
 
+## [0.12.0] - 2026-12-06
+
+### 🚀 Features
+
+- **(acp)** Add the Antigravity CLI profile (#588)
+- **(mea)** Record session/new in an opt-in ACP contract capture (#558)
+
+### 🐛 Bug Fixes
+
+- **(acp)** Date the adapter capture records as their manifests do (#594)
+- **(mea)** Interrupt a captured Codex turn once the model's first item arrives (#583)
+- **(ci)** Fail the receipt and lockstep checks on missing evidence (#575)
+- **(core)** Bound the websocket dial with the request timeout (#561)
+- **(mea)** Judge a built-in tool's result keys by name in the drift report (#555)
+- **(mea)** Redact a figure used as an object key under a tool's data (#554)
+- **(mea)** Replace the numbers of a tool call's input in a recorded transcript (#551)
+- **(ci)** See through NAME=value and time before a shell builtin (#553)
+- **(mea)** Name the JSON-RPC error when an ACP initialize capture fails (#546)
+- **(ci)** Show the whole matching line in the ACP docs watch report (#547)
+- **(mea)** Drop the unreachable schema guard on the verbatim-answer notice (#550)
+- **(mea)** Show every name in the Claude drift report up to 100 (#548)
+- **(ci)** Block a script test that follows a sourced file (#549)
+- **(ci)** Isolate the ACP docs watch test from the committed allowlist (#545)
+- **(ci)** Follow trap and exec when proving a script test runs (#541)
+- **(ci)** Refuse a script test step that can run under pwsh on Windows (#542)
+- **(codex)** Write thread config and permission answers in one member order (#543)
+- **(ci)** Follow shell constructs and matrix include when proving a script test runs (#497)
+- **(mea)** Report a replaced tool data number or boolean under an unlisted name (#489)
+
+### 📚 Documentation
+
+- Date the Claude and Codex pins in the convergence assessment (#591)
+- **(acp)** Record that no documented surface reports the vendor build (#556)
+
+### 🧪 Testing
+
+- **(acp)** Capture the Antigravity contract and record the live check (#592)
+- **(codex)** Pair start and completion ids for every item family of the pinned schema (#582)
+- **(release)** Pin the registry consumer at 0.11.0 (#538)
+
+### ⬆️ Dependencies
+
+- **(deps)** Move pin-project-lite off the yanked 0.2.18 (#587)
+- **(deps)** Roll up action, lockfile, base64 and dprint updates (#565)
+
+### 👷 CI
+
+- Run the latest vendor drift lane on demand from main (#581)
+- Keep the prerelease package test's target directory between runs (#577)
+- Name the received value in three script refusals (#576)
+- Pin every tool install-action installs (#574)
+- Leave the default feature out of the powerset pairs (#573)
+- End a hung test after three minutes (#572)
+- Build the registry consumers only when their inputs change (#571)
+- Prune the runner image's Rust toolchains before rust-cache (#570)
+- Fail the gate on any needed job that did not succeed (#559)
+- **(mea)** Watch each subcommand's help for an ACP flag in the drift lane (#557)
+- Lint workflow run blocks with actionlint (#495)
+- Check that each ACP docs allowlist entry is recorded in the convergence assessment (#491)
+
+### 🏗️ Build
+
+- **(acp)** Pin Antigravity at 1.5.25 (#593)
+- Pin each dprint plugin to the SHA-256 of its file (#584)
+- **(acp)** Pin OpenCode at 1.19.6 (#580)
+- **(codex)** Pin Codex at 0.172.0 (#579)
+- **(claude)** Pin Claude Code at 2.1.332 (#578)
+- **(codex)** Pin Codex at 0.169.0 (#540)
+- **(claude)** Pin Claude Code at 2.1.325 (#539)
+
 ## [0.11.0] - 2026-11-17
 
 ### 🐛 Bug Fixes
