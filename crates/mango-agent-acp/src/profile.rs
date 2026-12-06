@@ -22,7 +22,7 @@
 //! rather than a flag:
 //!
 //! - **Verified** — [`VerificationMethod::LiveSession`]: `tests/smoke.rs` drove the installed
-//!   agent and a session opened, answered and closed. `cursor` and `grok` are the two.
+//!   agent and a session opened, answered and closed. `cursor`, `grok` and `antigravity` are the three.
 //! - **Captured** — [`VerificationMethod::CommittedCapture`]: a capture committed under
 //!   `fixtures/` proves the handshake this profile's argv produces and nothing past it. `opencode`,
 //!   `codex-acp` and `claude-agent-acp` carry this alone, and none is verified: their captures opened
@@ -679,6 +679,22 @@ fn antigravity() -> AcpProfile {
         "https://antigravity.google/docs/ide/extensions/acp",
     )
     .with_login_hint("agy acp --login")
+    // A session opened on the maintainer's own sign-in, answered pong and closed. No ACP
+    // `authenticate` was sent and no permission-mode mapping is claimed.
+    .with_verification(VerificationEvidence {
+        agent_version: "1.5.25",
+        checked_on: "2026-12-06",
+        method: VerificationMethod::LiveSession,
+        source: SMOKE_TEST,
+    })
+    // The handshake of the same build, `initialize` only. `reproducible: false` until a pinned
+    // installer lands.
+    .with_verification(VerificationEvidence {
+        agent_version: "1.5.25",
+        checked_on: "2026-12-06",
+        method: VerificationMethod::CommittedCapture,
+        source: "fixtures/acp/antigravity/contract",
+    })
 }
 
 /// GitHub Copilot CLI in ACP mode.
@@ -901,7 +917,7 @@ mod tests {
     /// test is the list — and it is what has to be updated when the next profile is driven for real.
     ///
     /// The two lists are deliberately different lengths. `opencode` has a committed handshake and
-    /// no live run, so it is captured and **not** verified; `cursor` and `grok` now have both. A
+    /// no live run, so it is captured and **not** verified; `cursor`, `grok` and `antigravity` have both. A
     /// capture proves the argv reaches an ACP handshake and nothing more, which is exactly why
     /// promoting a profile on the strength of one would be the unevidenced claim this pair of
     /// assertions exists to prevent.
@@ -914,7 +930,11 @@ mod tests {
             .collect();
         assert_eq!(
             claimed,
-            vec![String::from("cursor"), String::from("grok")],
+            vec![
+                String::from("cursor"),
+                String::from("grok"),
+                String::from("antigravity"),
+            ],
             "expected only the profiles run against their own agent, received {claimed:?}"
         );
 
@@ -936,6 +956,7 @@ mod tests {
                 String::from("opencode"),
                 String::from("codex-acp"),
                 String::from("claude-agent-acp"),
+                String::from("antigravity"),
             ],
             "expected only the profiles with a committed handshake, received {captured:?}"
         );

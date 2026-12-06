@@ -205,8 +205,8 @@ install at a pinned version. Nothing re-records them, so their manifests carry `
 together with the two facts a reader is owed instead: `capturedFrom`, the version line the CLI
 printed, and `capturedAt`, the day. Routine drift checks leave them alone.
 
-`fixtures/acp/cursor/` and `fixtures/acp/grok/` are this class. They exist because those two
-profiles are the ones `mango-agent-acp` marks verified, and a claim a host is told to trust should
+`fixtures/acp/cursor/` and `fixtures/acp/grok/` are this class. They exist because those
+profiles are ones `mango-agent-acp` marks verified, and a claim a host is told to trust should
 rest on a file rather than on a source comment. `fixtures/acp/codex-acp/` and
 `fixtures/acp/claude-agent-acp/` are this class too, by decision and not for lack of a way:
 both adapters install into an empty directory and recapture byte for byte, but no scheduled lane
@@ -217,6 +217,12 @@ agent installed:
 ```sh
 cargo run -p mea -- capture --harness acp --profile cursor --out fixtures/acp/cursor
 cargo run -p mea -- capture --harness acp --profile grok --out fixtures/acp/grok
+```
+
+`fixtures/acp/antigravity/` is this class as well, `initialize` only:
+
+```sh
+cargo run -p mea -- capture --harness acp --profile antigravity --out fixtures/acp/antigravity
 ```
 
 The two adapters are installed from npm into a fresh, empty directory at an exact version, without

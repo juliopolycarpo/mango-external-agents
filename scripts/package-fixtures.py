@@ -19,6 +19,7 @@ SELECTIONS = {
         "opencode/contract",
         "codex-acp/contract",
         "claude-agent-acp/contract",
+        "antigravity/contract",
     ],
 }
 # The recorders write these beside a replay fixture: an incomplete run and a completed run that
