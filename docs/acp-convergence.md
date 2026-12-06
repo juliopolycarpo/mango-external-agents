@@ -10,8 +10,9 @@ and the ACP surface this library drives carries less than either dedicated harne
 reachable as opt-in profiles (`claude-agent-acp`, `codex-acp`). Each has a committed `initialize`
 capture, and neither has had a session opened against it.
 
-Evidence read on 2026-11-14. The pinned CLIs are Claude Code `2.1.322` and Codex `0.167.1`
-([vendor-drift.md](vendor-drift.md)). Reading a vendor page later does not requalify a pin.
+Evidence read on 2026-11-14, when the pinned CLIs were Claude Code `2.1.322` and Codex `0.167.1`.
+The pins have moved since; [vendor-drift.md](vendor-drift.md) holds the current ones. Reading a
+vendor page later does not requalify a pin.
 
 ## Does the CLI expose an ACP mode?
 
@@ -125,7 +126,7 @@ nothing else: no `authenticate`, no `session/new`. The two adapters were capture
 The last row is in `version.json` under `vendorCli`, recorded with `mea capture --vendor-cli` on the
 binary each npm install tree ships. `mea` takes the name from the operator and never searches for
 it, so the member says the version was named, not observed beneath the running adapter. Neither
-equals the pin above (Claude Code `2.1.322`, Codex `0.167.1`). Codex `0.166.0` is the supported
+equals the pin of that day (Claude Code `2.1.322`, Codex `0.167.1`). Codex `0.166.0` is the supported
 minimum.
 
 What it settles for the table above:
