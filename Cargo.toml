@@ -36,7 +36,7 @@ nix = { version = "0.31.3", default-features = false }
 process-wrap = { version = "10.0.0", default-features = false }
 ring = { version = "0.17.14", default-features = false }
 rustls = { version = "0.23.46", default-features = false }
-serde = { version = "1.0.229", default-features = false }
+serde = { version = "1.0.228", default-features = false }
 serde_json = { version = "1.0.151", default-features = false }
 tempfile = "3.27.0"
 tokio = { version = "1.53.3", default-features = false }
